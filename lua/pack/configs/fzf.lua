@@ -487,10 +487,6 @@ map("grr", function()
 	fzf_lua.lsp_references()
 end, "查找LSP引用")
 
-map("gd", function()
-	fzf_lua.lsp_definitions()
-end, "查找LSP定义")
-
 map("<leader>gs", function()
 	fzf_lua.lsp_workspace_symbols()
 end, "工作区符号")
@@ -519,11 +515,11 @@ end, "fzf-lua 命令列表")
 
 -- ############################ 快速补全 ############################
 
-vim.keymap.set("i", "<C-x><C-f>", function()
+vim.keymap.set("i", "<C-g>f", function()
 	fzf_lua.complete_path()
 end, { desc = "路径补全" })
 
-vim.keymap.set("i", "<C-x><C-l>", function()
+vim.keymap.set("i", "<C-g>l", function()
 	fzf_lua.complete_bline()
 end, { desc = "当前文件行补全" })
 
@@ -586,7 +582,6 @@ local function show_help()
 		"",
 		"🏷️  LSP功能:",
 		"  grr        - 查找LSP引用",
-		"  gd         - 查找LSP定义",
 		"  <leader>gs  - 工作区符号",
 		"",
 		"🛠️  工具与辅助:",

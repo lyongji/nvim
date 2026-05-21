@@ -1,77 +1,107 @@
--- 剪贴板 增强
-local P = {
-  name = "yanky.nvim",
-}
-
+-- 剪贴板增强
+local P = { name = "yanky.nvim" }
 
 -- ============================================================================
 -- 剪贴板（OSC 52 协议，适用于远程环境）
 -- ============================================================================
-
---- 从无名寄存器（unnamed register）读取内容，用于粘贴回调
 local function paste_from_unnamed()
-  local lines = vim.split(vim.fn.getreg(""), "\n", { plain = true })
-  if #lines == 0 then lines = { "" } end
-  return { lines, vim.fn.getregtype(""):sub(1, 1) }
+  local content = vim.fn.getreg("")
+  local lines = vim.split(content, "\n", { plain = true })
+  local regtype = vim.fn.getregtype(""):sub(1, 1)
+  return { lines, regtype }
 end
 
--- 设置全局剪贴板为 OSC 52 协议
--- 复制（copy）通过 OSC 52 转义序列发送到终端，适用于 SSH 远程会话
--- 粘贴（paste）从无名寄存器读取，因为 OSC 52 协议本身不支持反向粘贴
 vim.g.clipboard = {
   name = "OSC 52",
   copy = {
     ["+"] = require("vim.ui.clipboard.osc52").copy("+"),
     ["*"] = require("vim.ui.clipboard.osc52").copy("*"),
   },
-  paste = { ["+"] = paste_from_unnamed, ["*"] = paste_from_unnamed },
+  paste = {
+    ["+"] = paste_from_unnamed,
+    ["*"] = paste_from_unnamed,
+  },
 }
 
--- 复制后自动同步到系统剪贴板，并高亮显示复制区域
+-- 复制后同步到系统剪贴板（OSC 52 发送到终端）
 vim.api.nvim_create_autocmd("TextYankPost", {
   callback = function()
     local ev = vim.v.event
-    -- 仅当使用 y 操作且未指定寄存器时，才同步到 + 寄存器（系统剪贴板）
     if ev.operator == "y" and ev.regname == "" then
       vim.fn.setreg("+", ev.regcontents, ev.regtype)
     end
-    -- 高亮显示刚刚复制的文本，持续 500 毫秒
-    vim.hl.on_yank({ higroup = "IncSearch", timeout = 500 })
+    -- 注意：高亮交给 yanky 处理，这里不再重复设置
   end,
 })
 
 -- ============================================================================
--- yanky.nvim（增强剪贴板历史）
+-- yanky.nvim
 -- ============================================================================
-
 PackUtils.load(P, function()
   require("yanky").setup({
-    -- 不将系统剪贴板内容自动同步到 yanky 环形缓冲区
-    system_clipboard = { sync_with_ring = false },
     ring = {
-      -- 自动移除 Windows 风格的回车符（\r）
+      history_length = 100,
+      storage = "shada",
+      -- 同步编号寄存器 1-9，方便用 "1p "2p 等访问历史
+      sync_with_numbered_registers = true,
+      cancel_event = "update",
+      ignore_registers = { "_" },
+      -- 循环历史时同步更新寄存器内容
+      update_register_on_cycle = true,
+      -- 自动移除 Windows 回车符
       permanent_wrapper = require("yanky.wrappers").remove_carriage_return,
     },
+    system_clipboard = {
+      -- OSC 52 环境下由 autocmd 手动同步，关闭 yanky 的自动同步避免冲突
+      sync_with_ring = false,
+    },
+    highlight = {
+      on_put = true,
+      on_yank = true,
+      timer = 500,
+    },
+    preserve_cursor_position = {
+      enabled = true,
+    },
   })
-  -- ---------------------------------------------------------------------------
-  -- 缩进粘贴：粘贴后自动对齐当前缩进级别
-  -- ---------------------------------------------------------------------------
-  vim.keymap.set("n", "]p", "<Plug>(YankyPutIndentAfterLinewise)", { desc = "缩进粘贴到下方（按行）" })
-  vim.keymap.set("n", "[p", "<Plug>(YankyPutIndentBeforeLinewise)", { desc = "缩进粘贴到上方（按行）" })
-  vim.keymap.set("n", "]P", "<Plug>(YankyPutIndentAfterLinewise)", { desc = "缩进粘贴到下方（按行）" })
-  vim.keymap.set("n", "[P", "<Plug>(YankyPutIndentBeforeLinewise)", { desc = "缩进粘贴到上方（按行）" })
 
-  -- ---------------------------------------------------------------------------
-  -- 移位粘贴：粘贴后自动增加 / 减少一级缩进
-  -- ---------------------------------------------------------------------------
-  vim.keymap.set("n", ">p", "<Plug>(YankyPutIndentAfterShiftRight)", { desc = "粘贴到下方并右移缩进" })
-  vim.keymap.set("n", "<p", "<Plug>(YankyPutIndentAfterShiftLeft)", { desc = "粘贴到下方并左移缩进" })
-  vim.keymap.set("n", ">P", "<Plug>(YankyPutIndentBeforeShiftRight)", { desc = "粘贴到上方并右移缩进" })
-  vim.keymap.set("n", "<P", "<Plug>(YankyPutIndentBeforeShiftLeft)", { desc = "粘贴到上方并左移缩进" })
+  -- =========================================================================
+  -- 核心映射（必须，否则 yanky 不生效）
+  -- =========================================================================
+  local map = vim.keymap.set
 
-  -- ---------------------------------------------------------------------------
-  -- 过滤粘贴：粘贴后通过 `=` 命令自动格式化（等同于 p 后执行 `=`]）
-  -- ---------------------------------------------------------------------------
-  vim.keymap.set("n", "=p", "<Plug>(YankyPutAfterFilter)", { desc = "粘贴到下方并自动格式化" })
-  vim.keymap.set("n", "=P", "<Plug>(YankyPutBeforeFilter)", { desc = "粘贴到上方并自动格式化" })
+  -- 复制：保持光标位置
+  map({ "n", "x" }, "y", "<Plug>(YankyYank)", { desc = "复制（保持光标位置）" })
+
+  -- 粘贴：接入 yanky 历史环
+  map({ "n", "x" }, "p", "<Plug>(YankyPutAfter)", { desc = "粘贴到光标后" })
+  map({ "n", "x" }, "P", "<Plug>(YankyPutBefore)", { desc = "粘贴到光标前" })
+  map({ "n", "x" }, "gp", "<Plug>(YankyGPutAfter)", { desc = "粘贴到光标后（光标留在末尾）" })
+  map({ "n", "x" }, "gP", "<Plug>(YankyGPutBefore)", { desc = "粘贴到光标前（光标留在末尾）" })
+
+  -- 历史循环：粘贴后按 <C-p>/<C-n> 切换历史条目
+  map("n", "<C-p>", "<Plug>(YankyPreviousEntry)", { desc = "上一条剪贴历史" })
+  map("n", "<C-n>", "<Plug>(YankyNextEntry)", { desc = "下一条剪贴历史" })
+
+  -- =========================================================================
+  -- 缩进粘贴
+  -- =========================================================================
+  map("n", "]p", "<Plug>(YankyPutIndentAfterLinewise)", { desc = "缩进粘贴到下方" })
+  map("n", "[p", "<Plug>(YankyPutIndentBeforeLinewise)", { desc = "缩进粘贴到上方" })
+  map("n", "]P", "<Plug>(YankyPutIndentAfterLinewise)", { desc = "缩进粘贴到下方" })
+  map("n", "[P", "<Plug>(YankyPutIndentBeforeLinewise)", { desc = "缩进粘贴到上方" })
+
+  -- =========================================================================
+  -- 移位粘贴
+  -- =========================================================================
+  map("n", ">p", "<Plug>(YankyPutIndentAfterShiftRight)", { desc = "粘贴并右移缩进" })
+  map("n", "<p", "<Plug>(YankyPutIndentAfterShiftLeft)", { desc = "粘贴并左移缩进" })
+  map("n", ">P", "<Plug>(YankyPutIndentBeforeShiftRight)", { desc = "粘贴到上方并右移缩进" })
+  map("n", "<P", "<Plug>(YankyPutIndentBeforeShiftLeft)", { desc = "粘贴到上方并左移缩进" })
+
+  -- =========================================================================
+  -- 过滤粘贴（自动格式化）
+  -- =========================================================================
+  map("n", "=p", "<Plug>(YankyPutAfterFilter)", { desc = "粘贴并自动格式化" })
+  map("n", "=P", "<Plug>(YankyPutBeforeFilter)", { desc = "粘贴到上方并自动格式化" })
 end)

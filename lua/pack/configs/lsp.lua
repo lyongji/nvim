@@ -5,9 +5,9 @@ local arch = jit and jit.arch or ""
 local is_arm = arch:match("arm") or arch:match("aarch64")
 -- 默认安装的lsp
 local servers = {
-  "lua_ls",
   "clangd",
-  "pylsp",
+  "pyright",
+  "stylua",
 }
 -- 如果不是 ARM 架构（即 x86_64），才安装这些额外 LSP
 if not is_arm then
@@ -130,63 +130,9 @@ vim.api.nvim_create_autocmd({ "BufReadPost", "BufNewFile" }, {
           text = {
             [vim.diagnostic.severity.ERROR] = "✘",
             [vim.diagnostic.severity.WARN]  = "▲",
-            [vim.diagnostic.severity.HINT]  = "⚑",
+            [vim.diagnostic.severity.HINT]  = "›",
             [vim.diagnostic.severity.INFO]  = "»",
           },
-        },
-      })
-
-      -- =================================================================
-      -- 特定 LSP 配置（Neovim 0.11+ vim.lsp.config 语法）
-      -- =================================================================
-
-      -- Python (pylsp) + uv 虚拟环境自适应
-      vim.lsp.config("pylsp", {
-        on_init = function(client)
-          local root_dir = client.config.root_dir
-          if root_dir then
-            local venv_python = root_dir .. "/.venv/bin/python"
-            if vim.fn.filereadable(venv_python) == 1 then
-              client.config.settings.pylsp.plugins.jedi.environment = venv_python
-              client.notify("workspace/didChangeConfiguration", {
-                settings = client.config.settings,
-              })
-            end
-          end
-          return true
-        end,
-        settings = {
-          pylsp = { plugins = { jedi = { environment = nil } } },
-        },
-      })
-
-      -- Lua (lua_ls)
-      vim.lsp.config("lua_ls", {
-        cmd = { "lua-language-server", "-E", "--locale=zh-cn" },
-        settings = {
-          ["Lua"] = {
-            hint = { enable = true },
-            diagnostics = {
-              globals = { "vim", "require", "opts", "PackUtils", "jit" },
-            },
-          },
-        },
-      })
-
-      -- C/C++ (clangd)
-      vim.lsp.config("clangd", {
-        cmd = {
-          "clangd",
-          "--background-index",          -- 后台索引，加速大项目跳转
-          "--clang-tidy",                -- 启用 clang-tidy 静态分析
-          "--header-insertion=iwyu",     -- 自动插入缺失的头文件
-          "--completion-style=detailed", -- 补全项显示详细信息
-          "--function-arg-placeholders", -- 函数补全时插入参数占位符
-          "--fallback-style=llvm",       -- 无 .clang-format 时使用 LLVM 风格
-        },
-        -- clangd 内置 inlay hints，无需额外配置
-        init_options = {
-          clangdFileStatus = true, -- 在状态栏显示文件解析状态
         },
       })
 

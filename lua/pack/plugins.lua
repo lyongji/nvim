@@ -46,6 +46,7 @@ local specs = {
 	  "https://github.com/Mythos-404/xmake.nvim",
 	-- yazi.lua 文件管理器
 	"https://github.com/mikavilpas/yazi.nvim",
+  -- 搜索 fzf-lua
   "https://github.com/ibhagwan/fzf-lua",
 	-- 查看可用键位
 	"https://github.com/folke/which-key.nvim",
