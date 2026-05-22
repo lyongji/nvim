@@ -91,3 +91,12 @@ vim.cmd.colorscheme("catppuccin")
 
 -- 打开文件时进入上次编辑的位置
 vim.cmd([[au BufReadPost * if line("'\"") > 1 && line("'\"") <= line("$") | exe "normal! g'\"" | endif]])
+-- =========================================================================
+-- 折叠相关全局设置
+-- =========================================================================
+vim.o.foldcolumn = "0"    -- 不显示折叠列（避免左侧出现奇怪的数字）
+vim.o.foldlevel = 99      -- 默认展开所有折叠（ufo 需要较大值）
+vim.o.foldlevelstart = 99 -- 打开文件时默认展开所有折叠
+vim.o.foldenable = true   -- 启用折叠功能
+
+

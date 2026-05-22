@@ -48,8 +48,8 @@ PackUtils.load(P, function()
           "filename",                                     -- 文件名
           path = 1,                                       -- 显示相对路径（0=仅文件名 1=相对 2=绝对）
           symbols = {
-            modified = " ●",                              -- 已修改标记
-            readonly = " ",                              -- 只读标记
+            modified = "改",                              -- 已修改标记
+            readonly = "读",                              -- 只读标记
             unnamed = "[无名]",                           -- 无名缓冲区
             newfile = "[新建]",                           -- 新文件
           },

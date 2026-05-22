@@ -38,12 +38,8 @@ local specs = {
 	"https://github.com/nvim-mini/mini.surround",
 	-- 括号自动配对.lua 对字符自动补全另一半
 	"https://github.com/windwp/nvim-autopairs",
-	-- peek.lua 预览markdown
-	-- 'https://github.com/cap153/peek.nvim',
-  -- 彩虹缩进.lua
-  -- "https://github.com/lukas-reineke/indent-blankline.nvim",
 	-- xmake.lua
-	  "https://github.com/Mythos-404/xmake.nvim",
+	"https://github.com/Mythos-404/xmake.nvim",
 	-- yazi.lua 文件管理器
 	"https://github.com/mikavilpas/yazi.nvim",
   -- 搜索 fzf-lua
