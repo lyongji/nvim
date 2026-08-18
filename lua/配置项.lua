@@ -71,6 +71,9 @@ vim.api.nvim_create_autocmd("FileType", {
 vim.opt.ignorecase = true -- 搜索时忽略大小写
 vim.opt.smartcase = true -- 智能大小写：搜索含大写字母时自动区分大小写
 vim.opt.inccommand = "nosplit" -- 实时预览替换结果（不分割窗口）
+-- 搜索外部工具（:grep 使用 ripgrep；模糊文件查找由 fzf-lua 接管）
+vim.opt.grepprg = "rg --vimgrep --smart-case --hidden"
+vim.opt.grepformat = "%f:%l:%c:%m"
 
 -- 语言与拼写
 vim.opt.spelllang = { "en", "cjk" } -- 拼写检查语言：英文和中文（忽略中文）
@@ -142,7 +145,5 @@ vim.g.clipboard = {
 }
 
 -- =========================================================================
--- 主题色
+-- 主题（由 pack/configs/主题色.lua 的 dracula 接管，此处不设置）
 -- =========================================================================
-vim.cmd.colorscheme("catppuccin")
-vim.api.nvim_set_hl(0, "Normal", { bg = "none" })
