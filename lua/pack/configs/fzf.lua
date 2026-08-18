@@ -4,6 +4,16 @@ local P = {
 	deps = { "nvim-tree/nvim-web-devicons" },
 }
 
+-- 工具检测清单（notify_tools / show_tools_status 共用）
+local TOOL_CHECKS = {
+	{ "fzf", "fzf" },
+	{ "rg", "ripgrep" },
+	{ "fd", "fd" },
+	{ "bat", "bat" },
+	{ "grep", "grep" },
+	{ "find", "find" },
+}
+
 PackUtils.load(P, function()
 	local fzf = require("fzf-lua")
 	local actions = fzf.actions
@@ -116,15 +126,7 @@ PackUtils.load(P, function()
 	-- 检测并通知用户使用的工具
 	local function notify_tools()
 		local tools = {}
-		local checks = {
-			{ "fzf", "fzf" },
-			{ "rg", "ripgrep" },
-			{ "fd", "fd" },
-			{ "bat", "bat" },
-			{ "grep", "grep" },
-			{ "find", "find" },
-		}
-		for _, item in ipairs(checks) do
+		for _, item in ipairs(TOOL_CHECKS) do
 			local cmd, name = item[1], item[2]
 			table.insert(tools, name .. (has_tool(cmd) and " ✓" or " ✗"))
 		end
@@ -491,6 +493,14 @@ map("<leader>gs", function()
 	fzf_lua.lsp_workspace_symbols()
 end, "工作区符号")
 
+map("<leader>fd", function()
+	fzf_lua.lsp_document_diagnostics()
+end, "文档诊断")
+
+map("<leader>fD", function()
+	fzf_lua.lsp_workspace_diagnostics()
+end, "工作区诊断")
+
 -- ############################ 工具与辅助 ############################
 
 map("<leader>fh", function()
@@ -546,15 +556,7 @@ end, "全局选取器")
 
 local function show_tools_status()
 	local tools = {}
-	local checks = {
-		{ "fzf", "fzf" },
-		{ "rg", "ripgrep" },
-		{ "fd", "fd" },
-		{ "bat", "bat" },
-		{ "grep", "grep" },
-		{ "find", "find" },
-	}
-	for _, item in ipairs(checks) do
+	for _, item in ipairs(TOOL_CHECKS) do
 		local cmd, name = item[1], item[2]
 		table.insert(tools, name .. (vim.fn.executable(cmd) == 1 and " ✓" or " ✗"))
 	end
