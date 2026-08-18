@@ -1,6 +1,6 @@
 local M = {}
 
--- User-configurable: filetype -> shell command (stdin/stdout)
+-- 用户可配置：文件类型 -> shell 命令（经 stdin/stdout 传输）
 M.formatters = {
 	lua = "stylua -",
 	javascript = "prettier --stdin-filepath %",
@@ -16,7 +16,7 @@ vim.api.nvim_create_autocmd("BufWritePre", {
 		local cmd = M.formatters[ft]
 
 		if cmd then
-			-- Replace % with actual buffer path for tools that need it
+			-- 将 % 替换为实际缓冲区路径（供需要路径的工具使用）
 			local bufname = vim.api.nvim_buf_get_name(bufnr)
 			local resolved = cmd:gsub("%%", bufname)
 
@@ -27,14 +27,14 @@ vim.api.nvim_create_autocmd("BufWritePre", {
 
 			if vim.v.shell_error == 0 then
 				local formatted = vim.split(output, "\n", { plain = true })
-				-- Remove trailing empty line that shell commands often append
+				-- 去掉 shell 命令常常追加的末尾空行
 				if formatted[#formatted] == "" then
 					table.remove(formatted)
 				end
 				vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, formatted)
 			end
 		else
-			-- No external formatter: try LSP
+			-- 没有外部格式化器：改用 LSP
 			for _, cl in ipairs(vim.lsp.get_clients({ bufnr = bufnr })) do
 				if cl:supports_method("textDocument/formatting") then
 					vim.lsp.buf.format({ bufnr = bufnr, async = false })

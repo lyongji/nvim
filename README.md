@@ -1,20 +1,16 @@
-# Zero-Plugin Neovim
+# 零插件 Neovim
 
-A minimal, fast Neovim configuration with zero plugins. Built entirely on Neovim 0.11+ native features.
+一个极简、快速的 Neovim 配置，零插件，完全基于 Neovim 0.11+ 原生特性构建。
 
-## Features
+## 特性
 
-- **Native LSP** - zero-config language servers via `vim.lsp.enable()`
-- **Fuzzy Find** - `findfunc` with built-in `matchfuzzy()`
-- **Live Grep** - ripgrep integration with quickfix list
-- **File Tree** - `netrw` with clean keymaps
-- **Smart Statusline** - custom statusline with mode, git branch, diagnostics, and filetype
-- **Auto Formatting** - `stylua`/`prettier` on save, with LSP fallback
-
-## Preview
-<img width="2285" height="1351" alt="image" src="https://github.com/user-attachments/assets/ae113832-b2b1-441b-8c3a-f6862a38104c" />
+- **原生 LSP** —— 通过 `vim.lsp.enable()` 零配置接入语言服务器
+- **模糊查找** —— 用内置 `matchfuzzy()` 实现的 `findfunc`
+- **实时搜索** —— 集成 ripgrep，结果进入 quickfix 列表
+- **文件树** —— 带简洁快捷键的 `netrw`
+- **智能状态栏** —— 自定义状态栏，显示模式、Git 分支、诊断信息和文件类型
+- **自动格式化** —— 保存时调用 `stylua`/`prettier`，无外部工具时回退到 LSP
 
 
-## Video
 
-Built live in this video: [youtu.be/otRvw9neQkg](https://youtu.be/otRvw9neQkg)
+

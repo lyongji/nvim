@@ -30,3 +30,19 @@ end
 vim.opt.findfunc = "v:lua.native_find"
 
 vim.keymap.set("n", "<leader>f", ":find ", { silent = false })
+
+-- =========================================================================
+-- 搜索（grep）：ripgrep 实时搜索，结果进入快速修复列表
+-- =========================================================================
+
+vim.opt.grepprg = "rg --vimgrep --smart-case --hidden"
+vim.opt.grepformat = "%f:%l:%c:%m"
+
+vim.keymap.set("n", "<leader>g", function()
+	vim.ui.input({ prompt = "搜索: " }, function(pattern)
+		if pattern then
+			vim.cmd("silent grep! " .. vim.fn.fnameescape(pattern))
+			vim.cmd("copen")
+		end
+	end)
+end, { silent = true, desc = "搜索（ripgrep）" })
