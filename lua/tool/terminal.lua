@@ -26,13 +26,39 @@ local float_opt_right = {
   col = "r",
 }
 
+--- 生成终端窗口标题：进程名 + 序号/总数（如 " bash 2/3 "）
+---@param idx integer 终端索引（1 起）
+---@return string
+local function make_title(idx)
+  local bufnr = buffers[idx]
+  local proc = "终端"
+  if bufnr then
+    -- 解析 term://cwd//pid:cmd 形式的缓冲区名，取进程名首词
+    local name = api.nvim_buf_get_name(bufnr)
+    local pid_cmd = name:match("term://.*//%d+:(.*)$")
+    if pid_cmd then
+      proc = pid_cmd:match("^%S+") or "终端"
+    end
+  end
+  return string.format(" %s %d/%d ", proc, idx, #buffers)
+end
+
+--- 更新浮动窗口标题（多终端时显示当前是第几个）
+---@param winid integer
+---@param idx integer
+local function update_title(winid, idx)
+  pcall(api.nvim_win_set_config, winid, { title = make_title(idx) })
+end
+
 --- 在浮动窗口中打开已有终端缓冲区
 ---@param bufnr integer
 ---@return integer bufnr
 ---@return integer winid
 local function toggle_open(bufnr)
   api.nvim_set_option_value("modified", false, { buf = bufnr })
-  return win.new_float(win_positions[bufnr], true, true):wininfo()
+  local _, winid = win.new_float(win_positions[bufnr], true, true):wininfo()
+  update_title(winid, infos.idx)
+  return bufnr, winid
 end
 
 --- 新建终端
@@ -46,6 +72,7 @@ function toggle_term.new()
   vim.cmd("term")
   table.insert(buffers, infos.bufnr)
   win_positions[infos.bufnr] = float_opt_center
+  update_title(infos.winid, infos.idx) -- term 启动后才可解析进程名
 end
 
 --- 打开/关闭终端（首次调用自动创建）
