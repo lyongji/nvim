@@ -20,14 +20,14 @@ end
 -- 实验性 UI2（:messages 等新式 UI，按 g< 查看消息历史）
 require('vim._core.ui2').enable({ enable = true })
 
-require("配置项")
-require("语言服务")
-require("文件树")
-require("状态栏")
-require("自动命令")
-require("代码格式化")
-require("快捷键")
-require("撤销树")
+require("config.配置项")
+require("config.语言服务")
+require("config.文件树")
+require("config.状态栏")
+require("config.自动命令")
+require("config.代码格式化")
+require("config.快捷键")
+require("config.撤销树")
 require("tool.init")
 -- 插件管理（vim.pack，A/B 档插件）
 require("pack.plugins")

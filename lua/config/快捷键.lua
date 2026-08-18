@@ -156,7 +156,7 @@ map("n", "<leader>sr", search_and_replace_current_file, { desc = "替换当前�
 
 -- 撤销树（独立配置见 lua/撤销树.lua）
 map("n", "<leader>uu", function()
-  require("撤销树").toggle()
+  require("config.撤销树").toggle()
 end, { desc = "撤销树" })
 
 -- ============================================================================
