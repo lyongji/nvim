@@ -2,6 +2,7 @@
 -- === 终端（多实例）
 -- ===
 local term = require("tool.terminal")
+local pair = require("tool.配对")
 local map = vim.keymap.set
 -- 创建用户命令
 vim.api.nvim_create_user_command('TermToggle', function()
