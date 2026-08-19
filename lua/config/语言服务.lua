@@ -91,15 +91,6 @@ map("n", "<leader>d", function()
 end, { silent = true, desc = "诊断列表" })
 
 -- =========================================================================
--- 补全与 LSP 附加
+-- LSP 附加
 -- =========================================================================
-vim.api.nvim_create_autocmd("LspAttach", {
-	callback = function(ev)
-		local client = vim.lsp.get_client_by_id(ev.data.client_id)
-		if client ~= nil and client:supports_method("textDocument/completion") then
-			vim.lsp.completion.enable(true, client.id, ev.buf, { autotrigger = true })
-		end
-	end,
-})
-
-vim.cmd("set completeopt+=noselect")
+-- 补全已交由 blink.cmp 接管（见 lua/pack/configs/补全.lua），此处不再启用原生补全

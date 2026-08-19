@@ -10,7 +10,8 @@ return {
 			end
 		end
 
-		client.config.settings.Lua = vim.tbl_deep_extend("force", client.config.settings.Lua, {
+		local settings = client.config.settings or {}
+		settings.Lua = vim.tbl_deep_extend("force", settings.Lua or {}, {
 			runtime = {
 				-- 告诉语言服务器你正在使用的 Lua 版本（在 Neovim 的情况下很可能是 LuaJIT）
 				version = "LuaJIT",
@@ -38,6 +39,7 @@ return {
 				-- }
 			},
 		})
+		client.config.settings = settings
 	end,
 	settings = {
 		Lua = {

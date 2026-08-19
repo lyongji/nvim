@@ -4,7 +4,6 @@
 -- ============================================================================
 require("config.配置项")   -- 编辑器选项
 require("config.语言服务") -- LSP 配置与键位
-require("config.文件树")   -- netrw 配置
 require("config.状态栏")   -- 自定义状态栏
 require("config.自动命令") -- 全局自动命令
 require("config.代码格式化") -- 保存时格式化

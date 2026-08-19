@@ -62,16 +62,44 @@ function _G._statusline()
 		.. vim.bo.filetype .. " " .. size .. " " .. enc .. " %l:%c"
 end
 
+-- 异步 git 信息查询句柄（BufEnter 时复用/关闭，避免同步阻塞）
+local git_jobs = {}
+
 vim.api.nvim_create_autocmd("BufEnter", {
-	callback = function()
-		local root = vim.fn.system("git rev-parse --show-toplevel 2>/dev/null"):gsub("%s+$", "")
-		if root ~= "" then
-			vim.b.git_branch = vim.fn.system("git branch --show-current 2>/dev/null"):gsub("%s+$", "")
-			vim.b.rel_path = vim.fn.expand("%:p"):sub(#root + 2)
-		else
-			vim.b.git_branch = nil
-			vim.b.rel_path = vim.fn.expand("%:p:~")
+	callback = function(ev)
+		local bufnr = ev.buf
+		-- 终止上一次未完成的查询，只保留最新缓冲区的结果
+		for _, job in ipairs(git_jobs) do
+			job:kill()
 		end
+		git_jobs = {}
+
+		if vim.api.nvim_buf_get_name(bufnr) == "" then
+			vim.b[bufnr].git_branch = nil
+			vim.b[bufnr].rel_path = nil
+			return
+		end
+
+		-- 分支名（非 git 仓库或 detached HEAD 时为空）
+		git_jobs[1] = vim.system({ "git", "branch", "--show-current" }, { text = true }, function(out)
+			-- vim.system 回调在 fast event 上下文，访问 nvim API 需推迟到正常事件阶段
+			vim.schedule(function()
+				if not vim.api.nvim_buf_is_valid(bufnr) then return end
+				local b = vim.fn.trim(out.stdout or "")
+				vim.b[bufnr].git_branch = (out.code == 0 and b ~= "") and b or nil
+				vim.cmd("redrawstatus!")
+			end)
+		end)
+		-- 仓库根目录 → 相对路径
+		git_jobs[2] = vim.system({ "git", "rev-parse", "--show-toplevel" }, { text = true }, function(out)
+			vim.schedule(function()
+				if not vim.api.nvim_buf_is_valid(bufnr) then return end
+				local root = out.code == 0 and vim.fn.trim(out.stdout or "") or ""
+				local fname = vim.fn.expand("#" .. bufnr .. ":p")
+				vim.b[bufnr].rel_path = root ~= "" and fname:sub(#root + 2) or vim.fn.fnamemodify(fname, ":~")
+				vim.cmd("redrawstatus!")
+			end)
+		end)
 	end,
 })
 
@@ -95,7 +123,10 @@ vim.o.statusline = "%!v:lua._statusline()"
 -- =========================================================================
 
 --- 查找当前行指定前缀的符号（诊断/版本控制标记）
----@param name string 符号高亮组前缀，如 "Diagnostic" 或 "GitSign"
+---@param name string 符号高亮组前缀，如 "Diagnostic"
+---@return function
+--- 查找当前行指定前缀的符号（诊断标记）
+---@param name string 符号高亮组前缀，如 "Diagnostic"
 ---@return function
 local function get_signs(name)
 	return function()
@@ -115,7 +146,6 @@ end
 --- 生成状态列内容（相对行号 + 诊断符号）
 function _G.show_stc()
 	local stc_diagnostic = get_signs("Diagnostic")
-	local stc_gitsign = get_signs("GitSign")
 
 	local function show_break()
 		-- 折行虚拟行：显示竖线标记
@@ -129,7 +159,7 @@ function _G.show_stc()
 		-- 相对行号（与 relativenumber 一致）
 		return tostring(math.abs(vim.v.lnum - vim.fn.line(".")))
 	end
-	return ("%s%%=%s%s"):format(stc_diagnostic(), show_break(), stc_gitsign())
+	return ("%s%%=%s"):format(stc_diagnostic(), show_break())
 end
 
 vim.opt.stc = "%!v:lua.show_stc()"

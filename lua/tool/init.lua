@@ -42,7 +42,9 @@ map('n', '<leader>iw', function() require('tool.词反转').invert_word() end, {
 map('n', '<F5>', function() require('tool.运行代码').running(false) end, { desc = '运行代码（右侧栏）' })
 map('n', '<F10>', function() require('tool.运行代码').running(true) end, { desc = '运行代码（居中）' })
 
--- Yazi 文件管理器
+-- Yazi 文件管理器（替代 netrw 文件树）
+map('n', '<leader>e', function() require('tool.文件管理器').yazi('edit') end, { desc = 'Yazi 文件树' })
+map('n', '<leader>E', function() require('tool.文件管理器').yazi('edit', nil, true) end, { desc = 'Yazi 文件树（工作目录）' })
 map('n', '<leader>ra', function() require('tool.文件管理器').yazi('edit') end, { desc = 'Yazi 打开文件' })
 map('n', '<leader>rh', function() require('tool.文件管理器').yazi('vsplit', 'left') end, { desc = 'Yazi 左分屏打开' })
 map('n', '<leader>rj', function() require('tool.文件管理器').yazi('split', 'down') end, { desc = 'Yazi 下分屏打开' })

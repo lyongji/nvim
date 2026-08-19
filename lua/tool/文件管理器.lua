@@ -34,12 +34,18 @@ end
 --- 打开 yazi 文件管理器
 ---@param open string 打开命令
 ---@param opt? string 方向
-local function yazi(open, opt)
+---@param use_cwd? boolean true=从工作目录启动（默认从当前文件目录）
+local function yazi(open, opt, use_cwd)
   infos.workpath = vim.fn.getcwd()
   infos.filename = api.nvim_buf_get_name(0)
   infos.tempname = vim.fn.tempname()
 
-  vim.cmd("silent! lcd %:p:h") -- 从当前文件目录启动
+  if use_cwd then
+    -- 从工作目录启动：切回全局 cwd（当前窗口可能被 :lcd 改过）
+    vim.cmd("silent! lcd " .. vim.fn.getcwd(-1))
+  else
+    vim.cmd("silent! lcd %:p:h") -- 从当前文件目录启动
+  end
 
   local float_opt = {
     width = 0.8,
@@ -60,7 +66,11 @@ local function yazi(open, opt)
   -- yazi 需要 Esc 原样传递（关闭搜索框/退出），覆盖全局 t 模式 Esc 退出映射
   vim.keymap.set('t', '<Esc>', '<Esc>', { buffer = infos.bufnr, noremap = true })
 
-  vim.fn.termopen(string.format('yazi %s --chooser-file="%s"', infos.filename, infos.tempname), {
+  -- 从工作目录启动时不传当前文件（可能在工作目录之外，yazi 会定位失败）
+  local yazi_cmd = use_cwd
+    and string.format('yazi --chooser-file="%s"', infos.tempname)
+    or string.format('yazi %s --chooser-file="%s"', infos.filename, infos.tempname)
+  vim.fn.termopen(yazi_cmd, {
     on_exit = function()
       if api.nvim_win_is_valid(infos.winid) then
         api.nvim_win_close(infos.winid, true)

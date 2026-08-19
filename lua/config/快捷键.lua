@@ -44,10 +44,19 @@ map("n", "<leader>cK", "<cmd>norm! K<cr>", { desc = "关键字帮助" })
 map("x", "<", "<gv")
 map("x", ">", ">gv")
 
--- 保存与退出
-map("n", "<leader>w", ":w<cr>", { silent = true, desc = "保存文件" })
+-- 保存与退出（保存用 C-s）
 map("n", "<leader>q", ":q<cr>", { silent = true, desc = "关闭窗口" })
 map("n", "<leader>Q", "<cmd>qa<cr>", { desc = "退出所有" })
+
+-- 窗口系列快捷键
+map("n", "<leader>wd", "<C-W>c", { desc = "关闭窗口", remap = true })
+map("n", "<leader>ww", "<C-w>w", { desc = "切换窗口焦点" })
+
+-- 指向性分屏（w- 水平/w| 垂直由这些覆盖：默认 splitbelow/right=true 时等价）
+map("n", "<leader>wh", "<cmd>set nosplitright | vsplit<cr>", { desc = "左侧分屏" })
+map("n", "<leader>wj", "<cmd>set splitbelow | split<cr>", { desc = "下方分屏" })
+map("n", "<leader>wk", "<cmd>set nosplitbelow | split<cr>", { desc = "上方分屏" })
+map("n", "<leader>wl", "<cmd>set splitright | vsplit<cr>", { desc = "右侧分屏" })
 
 -- 重做
 map("n", "U", "<c-r>", { silent = true, desc = "重做" })
@@ -61,10 +70,11 @@ map("n", "<C-l>", "<C-w>l", { desc = "右侧窗口" })
 -- 智能选择
 local function smart_select(ts_method, lsp_dir)
   return function()
-    -- 非普通缓冲区（Quickfix、帮助、终端等）恢复回车原本功能
-    if lsp_dir == 1 and vim.bo.buftype ~= "" then
-      local cr = vim.api.nvim_replace_termcodes("<CR>", true, false, true)
-      vim.api.nvim_feedkeys(cr, "n", false)
+    -- 非普通缓冲区（Quickfix、帮助、终端等）恢复按键原本功能
+    if vim.bo.buftype ~= "" then
+      local key = lsp_dir == 1 and "<CR>" or "<BS>"
+      local keys = vim.api.nvim_replace_termcodes(key, true, false, true)
+      vim.api.nvim_feedkeys(keys, "n", false)
       return
     end
 
@@ -116,6 +126,13 @@ local function search_and_replace()
     return
   end
 
+  -- 危险操作确认：直接改写工作目录下所有文件，不可撤销
+  local choice = vim.fn.confirm("将替换工作目录下所有文件的匹配项，是否继续？", "&继续\n&取消", 2)
+  if choice ~= 1 then
+    clear_highlight()
+    return
+  end
+
   if vim.fn.has("win32") == 1 then
     -- Windows：使用 Neovim 内置 :vimgrep + :cfdo
     local vim_replace = vim.fn.escape(replace_text, '/\\&~')
@@ -133,8 +150,10 @@ local function search_and_replace()
     local sed_replace = vim.fn.escape(replace_text, '/\\&~')
     local rg_arg = vim.fn.shellescape(search_text)
     local sed_arg = vim.fn.shellescape('s/' .. sed_search .. '/' .. sed_replace .. '/g')
-    -- rg --files-with-matches -F：固定字符串匹配，仅输出文件名
-    vim.cmd('!rg --files-with-matches -F ' .. rg_arg .. ' ./ | xargs sed -i ' .. sed_arg)
+    -- rg --files-with-matches -0 -F：固定字符串匹配，仅输出文件名
+    -- （-0 与 xargs -0 配合，正确处理含空格的路径）
+    -- vim.fn.system 替代 :! 外部命令，避免闪屏
+    vim.fn.system('rg --files-with-matches -0 -F ' .. rg_arg .. ' ./ | xargs -0 sed -i ' .. sed_arg)
     vim.cmd("checktime")
     print("\n✅ 已替换工作目录下所有匹配项")
   end
@@ -177,12 +196,6 @@ map("n", "<leader>vim", "<cmd>edit " .. vim.fn.stdpath('config') .. "/init.lua<c
 -- 自动换行开关
 map("n", "<leader>sw", "<cmd>set wrap!<cr>", { desc = "切换自动换行" })
 
--- 指定方向分屏
-map("n", "<leader>sh", "<cmd>set nosplitright | vsplit<cr>", { desc = "左侧分屏" })
-map("n", "<leader>sj", "<cmd>set splitbelow | split<cr>", { desc = "下方分屏" })
-map("n", "<leader>sk", "<cmd>set nosplitbelow | split<cr>", { desc = "上方分屏" })
-map("n", "<leader>sl", "<cmd>set splitright | vsplit<cr>", { desc = "右侧分屏" })
-
--- 窗口移到最左 / 最上
-map("n", "<leader>smv", "<c-w>t<c-W>H", { desc = "窗口移到最左" })
-map("n", "<leader>smh", "<c-w>t<c-W>K", { desc = "窗口移到最上" })
+-- 窗口移动（方向拆分见窗口系列）
+map("n", "<leader>wH", "<c-w>t<c-W>H", { desc = "窗口移到最左" })
+map("n", "<leader>wK", "<c-w>t<c-W>K", { desc = "窗口移到最上" })

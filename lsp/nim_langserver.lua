@@ -5,7 +5,7 @@ return {
 	single_file_support = true,
 	settings = {
 		nim = {
-			nimsuggestPath = "~/.nimble/nimbinaries/nim-2.2.10/bin/nimsuggest",
+			nimsuggestPath = "~/.nimble/bin/nimsuggest",
 			inlayHints = {
 				-- 暂时关闭所有 inlay hints 功能以减少崩溃可能
 				typeHints = true,

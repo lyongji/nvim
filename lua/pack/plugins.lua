@@ -15,6 +15,11 @@ local specs = {
 	"https://github.com/hedyhli/outline.nvim",
 	"https://github.com/folke/which-key.nvim",
 	"https://github.com/Mythos-404/xmake.nvim",
+	-- 补全：blink.cmp(v2) + blink.lib(Rust 模糊匹配，cargo 构建) + 代码片段库 + 拼音补全
+	"https://github.com/saghen/blink.cmp",
+	"https://github.com/saghen/blink.lib",
+	"https://github.com/rafamadriz/friendly-snippets",
+	"https://github.com/lyongji/pinyin_cmp",
 }
 -- 禁用插件：不会加载，不会下载(如果是新添加的)，已在硬盘上不会被删除
 local disabled = {}

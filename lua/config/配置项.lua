@@ -109,16 +109,16 @@ vim.opt.fillchars = {
 --      浏览器（如 Firefox）请求剪贴板会永久"等待响应"。
 --   2. xclip 以 nvim 子进程方式运行，nvim 退出时剪贴板随之丢失。
 --
--- 这里改为：每次写入先清理旧常驻 xclip，再用脱离 nvim 的独立进程写入，
--- 保证系统里永远只有一个存活的最新 owner。
+-- 这里改为：每次写入先清理旧常驻 xclip，再用脱离 nvim 的独立进程写入。
 -- =========================================================================
 vim.opt.clipboard = "unnamedplus"
 
 local _XCLIP_SEL = "clipboard"
 
 local function xclip_copy(lines, regtype)
-	-- 清掉旧的常驻进程，让 selection owner 保持唯一。
-	-- 用 -x 精确匹配进程名（不能用 -f 匹配参数串，会误杀执行本命令的 shell 自身）
+	-- 清掉旧的常驻 xclip，保持 owner 唯一；防卡死残留
+	-- ponytail: pkill 会清掉其他 nvim 实例的 xclip——X11 selection 本就可抢占，
+	-- 双开互拷属已知取舍（内容覆盖无法避免），多实例场景考虑换 wl-clipboard
 	vim.fn.system("pkill -x xclip 2>/dev/null")
 	local text = table.concat(lines, "\n")
 	-- 行wise 复制内容带尾换行
