@@ -3,6 +3,7 @@ local M = {}
 -- 用户可配置：文件类型 -> shell 命令（经 stdin/stdout 传输）
 M.formatters = {
 	lua = "stylua -",
+	odin = "odinfmt -stdin",
 	javascript = "prettier --stdin-filepath %",
 	typescript = "prettier --stdin-filepath %",
 	typescriptreact = "prettier --stdin-filepath %",

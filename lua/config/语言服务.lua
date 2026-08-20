@@ -1,7 +1,7 @@
 -- 语言服务器（LSP）
 -- lsp/ 目录下的配置文件会被自动发现；这里启用需要的服务器
--- nim_langserver 未启用：需先安装（nimble install nimlangserver）
-vim.lsp.enable({ "lua_ls", "clangd", "pyright" })
+-- nim_langserver 未启用：改用 nimtortoise（见 lsp/nimtortoise.lua）
+vim.lsp.enable({ "lua_ls", "clangd", "pyright", "ols", "nimtortoise" })
 
 -- =========================================================================
 -- 诊断显示

@@ -12,6 +12,10 @@
 - **自动格式化** —— 保存时调用 `stylua`/`prettier`，无外部工具时回退到 LSP
 - **插件管理** —— `vim.pack` 原生插件引擎（`:PackUpdate` / `:PackStatus`）
 
+## 参考链接
+
+- [nvim-treesitter README](https://github.com/nvim-treesitter/nvim-treesitter/blob/main/README.md) —— 本配置不使用该插件，高亮解析基于原生 `vim.treesitter`（解析器在 `parser/` 目录）；该文档用于查询解析器支持列表与用法
+
 ## 插件（`lua/pack/`）
 
 | 插件 | 用途 |
@@ -22,6 +26,7 @@
 | fzf-lua | 搜索全家桶 |
 | outline.nvim | 代码大纲 |
 | which-key.nvim | 键位提示 |
+| nvim-dap | 调试（F5/F9/F10-F12 + `<leader>du`/`dc`） |
 | xmake.nvim | xmake 构建集成 |
 
 ## 快捷键

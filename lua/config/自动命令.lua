@@ -32,3 +32,12 @@ vim.api.nvim_create_autocmd({ "BufReadPost", "BufNewFile" }, {
 		vim.treesitter.start(0, "nim")
 	end,
 })
+
+-- Odin 语言 Treesitter 支持（解析器在 parser/ 目录）
+vim.treesitter.language.register("odin", { "odin" })
+vim.api.nvim_create_autocmd({ "BufReadPost", "BufNewFile" }, {
+	pattern = { "*.odin" },
+	callback = function()
+		vim.treesitter.start(0, "odin")
+	end,
+})

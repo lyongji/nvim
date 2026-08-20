@@ -39,9 +39,9 @@ map({ 'n', 'x' }, '<leader>ss', function() require('tool.快速替换').quick_su
 -- 词反转
 map('n', '<leader>iw', function() require('tool.词反转').invert_word() end, { desc = '反转词' })
 
--- 运行代码
-map('n', '<F5>', function() require('tool.运行代码').running(false) end, { desc = '运行代码（右侧栏）' })
-map('n', '<F10>', function() require('tool.运行代码').running(true) end, { desc = '运行代码（居中）' })
+-- 运行代码（F5/F10 已让位给调试键位）
+map('n', '<F6>', function() require('tool.运行代码').running(false) end, { desc = '运行代码（右侧栏）' })
+map('n', '<F7>', function() require('tool.运行代码').running(true) end, { desc = '运行代码（居中）' })
 
 -- Yazi 文件管理器（替代 netrw 文件树）
 map('n', '<leader>e', function() require('tool.文件管理器').yazi('edit') end, { desc = 'Yazi 文件树' })

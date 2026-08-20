@@ -20,6 +20,8 @@ local specs = {
 	"https://github.com/saghen/blink.lib",
 	"https://github.com/rafamadriz/friendly-snippets",
 	"https://github.com/lyongji/pinyin_cmp",
+	-- 调试：nvim-dap（适配器按需配置，见 lua/pack/configs/dap.lua）
+	"https://github.com/mfussenegger/nvim-dap",
 }
 -- 禁用插件：不会加载，不会下载(如果是新添加的)，已在硬盘上不会被删除
 local disabled = {}
