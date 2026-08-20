@@ -90,7 +90,7 @@ vim.o.foldcolumn = "0"    -- 不显示折叠列（原生折叠使用 foldtext �
 vim.o.foldlevel = 99      -- 默认展开所有折叠
 vim.o.foldlevelstart = 99 -- 打开文件时默认展开所有折叠
 vim.o.foldenable = true   -- 启用折叠功能
-vim.o.foldmethod = "indent" -- 按缩进折叠
+vim.o.foldmethod = "expr" -- treesitter 精确折叠（foldexpr 见 pack/configs/代码折叠.lua）
 
 -- 特殊字符显示样式（折叠图标、分隔线等）
 vim.opt.fillchars = {
