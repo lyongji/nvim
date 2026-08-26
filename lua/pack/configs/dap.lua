@@ -34,3 +34,30 @@ PackUtils.load(P, function()
 		require("dap").run_to_cursor()
 	end, "运行到光标")
 end)
+
+-- UI：nvim-dap-ui（调试面板：变量/堆栈/监视/断点）
+local UI = {
+	name = "nvim-dap-ui",
+	deps = { "nvim-dap", "nvim-nio" }, -- 依赖 nvim-dap 与 nvim-nio，加载时自动挂载
+}
+
+PackUtils.load(UI, function()
+	local dapui = require("dapui")
+	dapui.setup()
+
+	-- 调试会话开始自动打开面板，结束/退出自动关闭
+	local dap = require("dap")
+	dap.listeners.after.event_initialized["dapui_config"] = function()
+		dapui.open()
+	end
+	dap.listeners.before.event_terminated["dapui_config"] = function()
+		dapui.close()
+	end
+	dap.listeners.before.event_exited["dapui_config"] = function()
+		dapui.close()
+	end
+
+	vim.keymap.set("n", "<leader>dt", function()
+		dapui.toggle()
+	end, { desc = "调试：切换调试面板" })
+end)
