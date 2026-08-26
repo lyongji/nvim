@@ -5,6 +5,7 @@ local specs = {
 	-- 公共依赖
 	"https://github.com/nvim-lua/plenary.nvim", -- lua函数库（outline.nvim 依赖）
 	"https://github.com/nvim-tree/nvim-web-devicons", -- 图标库（bufferline/fzf-lua 依赖）
+	"https://github.com/nvim-neotest/nvim-nio", -- 异步库（nvim-dap-ui 依赖）
 	-- A 档：主题、标签栏、通知、缩进线
 	"https://github.com/Mofiqul/dracula.nvim",
 	"https://github.com/akinsho/bufferline.nvim",
@@ -20,8 +21,11 @@ local specs = {
 	"https://github.com/saghen/blink.lib",
 	"https://github.com/rafamadriz/friendly-snippets",
 	"https://github.com/lyongji/pinyin_cmp",
-	-- 调试：nvim-dap（适配器按需配置，见 lua/pack/configs/dap.lua）
+	-- 语法解析：nvim-treesitter（提供解析器与查询，见 lua/pack/configs/treesitter.lua）
+	"https://github.com/nvim-treesitter/nvim-treesitter",
+	-- 调试：nvim-dap + nvim-dap-ui（适配器按需配置，见 lua/pack/configs/dap.lua）
 	"https://github.com/mfussenegger/nvim-dap",
+	"https://github.com/rcarriga/nvim-dap-ui",
 }
 -- 禁用插件：不会加载，不会下载(如果是新添加的)，已在硬盘上不会被删除
 local disabled = {}
