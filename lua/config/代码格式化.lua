@@ -14,11 +14,17 @@ vim.api.nvim_create_autocmd("BufWritePre", {
 	callback = function(args)
 		local bufnr = args.buf
 		local ft = vim.bo[bufnr].filetype
+		local bufname = vim.api.nvim_buf_get_name(bufnr)
+
+		-- 跳过 xmake.lua（xmake 项目文件，不适合 stylua 重排）
+		if vim.fn.fnamemodify(bufname, ":t") == "xmake.lua" then
+			return
+		end
+
 		local cmd = M.formatters[ft]
 
 		if cmd then
 			-- 将 % 替换为实际缓冲区路径（供需要路径的工具使用）
-			local bufname = vim.api.nvim_buf_get_name(bufnr)
 			local resolved = cmd:gsub("%%", bufname)
 
 			local lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)

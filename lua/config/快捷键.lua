@@ -26,8 +26,8 @@ map("v", "<A-k>", ":<C-u>execute \"'<,'>move '<-\" . (v:count1 + 1)<cr>gv=gv", {
 
 -- Esc 清除搜索高亮
 map({ "i", "n", "s" }, "<esc>", function()
-  vim.cmd("noh")
-  return "<esc>"
+	vim.cmd("noh")
+	return "<esc>"
 end, { expr = true, desc = "Esc 并清除搜索高亮" })
 
 -- 搜索导航优化
@@ -69,25 +69,25 @@ map("n", "<C-l>", "<C-w>l", { desc = "右侧窗口" })
 
 -- 智能选择
 local function smart_select(ts_method, lsp_dir)
-  return function()
-    -- 非普通缓冲区（Quickfix、帮助、终端等）恢复按键原本功能
-    if vim.bo.buftype ~= "" then
-      local key = lsp_dir == 1 and "<CR>" or "<BS>"
-      local keys = vim.api.nvim_replace_termcodes(key, true, false, true)
-      vim.api.nvim_feedkeys(keys, "n", false)
-      return
-    end
+	return function()
+		-- 非普通缓冲区（Quickfix、帮助、终端等）恢复按键原本功能
+		if vim.bo.buftype ~= "" then
+			local key = lsp_dir == 1 and "<CR>" or "<BS>"
+			local keys = vim.api.nvim_replace_termcodes(key, true, false, true)
+			vim.api.nvim_feedkeys(keys, "n", false)
+			return
+		end
 
-    -- 优先使用 Treesitter 节点选择
-    if vim.treesitter.get_parser(nil, nil, { error = false }) then
-      require("vim.treesitter._select")[ts_method](vim.v.count1)
-      -- 回退到 LSP（如果支持）
-    elseif vim.lsp.buf.selection_range then
-      vim.lsp.buf.selection_range(lsp_dir * vim.v.count1)
-    else
-      vim.notify("无可用的选区扩展方式", vim.log.levels.WARN)
-    end
-  end
+		-- 优先使用 Treesitter 节点选择
+		if vim.treesitter.get_parser(nil, nil, { error = false }) then
+			require("vim.treesitter._select")[ts_method](vim.v.count1)
+		-- 回退到 LSP（如果支持）
+		elseif vim.lsp.buf.selection_range then
+			vim.lsp.buf.selection_range(lsp_dir * vim.v.count1)
+		else
+			vim.notify("无可用的选区扩展方式", vim.log.levels.WARN)
+		end
+	end
 end
 
 -- 扩大范围（回车键）：向上寻找父节点
@@ -102,72 +102,74 @@ map({ "i", "n" }, "<C-a>", "<Cmd>normal! ggVG<CR>", { silent = true, desc = "全
 
 --- 设置搜索高亮
 local function highlight_search(pattern)
-  vim.fn.setreg('/', pattern)
-  vim.opt.hlsearch = true
-  vim.cmd("redraw")
+	vim.fn.setreg("/", pattern)
+	vim.opt.hlsearch = true
+	vim.cmd("redraw")
 end
 
 --- 清除搜索高亮
 local function clear_highlight()
-  vim.opt.hlsearch = false
+	vim.opt.hlsearch = false
 end
 
 --- 替换当前目录及子目录下所有文件内容
 local function search_and_replace()
-  local search_text = vim.fn.input("搜索内容: ")
-  if search_text == "" then return end
+	local search_text = vim.fn.input("搜索内容: ")
+	if search_text == "" then
+		return
+	end
 
-  local vim_search = vim.fn.escape(search_text, '/\\.*[]^$~')
-  highlight_search(vim_search)
+	local vim_search = vim.fn.escape(search_text, "/\\.*[]^$~")
+	highlight_search(vim_search)
 
-  local ok_input, replace_text = pcall(vim.fn.input, "替换为: ")
-  if not ok_input then
-    clear_highlight()
-    return
-  end
+	local ok_input, replace_text = pcall(vim.fn.input, "替换为: ")
+	if not ok_input then
+		clear_highlight()
+		return
+	end
 
-  -- 危险操作确认：直接改写工作目录下所有文件，不可撤销
-  local choice = vim.fn.confirm("将替换工作目录下所有文件的匹配项，是否继续？", "&继续\n&取消", 2)
-  if choice ~= 1 then
-    clear_highlight()
-    return
-  end
+	-- 危险操作确认：直接改写工作目录下所有文件，不可撤销
+	local choice = vim.fn.confirm("将替换工作目录下所有文件的匹配项，是否继续？", "&Y\n&n", 2)
+	if choice ~= 1 then
+		clear_highlight()
+		return
+	end
 
-  if vim.fn.has("win32") == 1 then
-    -- Windows：使用 Neovim 内置 :vimgrep + :cfdo
-    local vim_replace = vim.fn.escape(replace_text, '/\\&~')
-    local ok = pcall(vim.cmd, 'silent vimgrep /' .. vim_search .. '/j **/*')
-    if not ok then
-      vim.notify("未找到匹配项", vim.log.levels.WARN)
-      clear_highlight()
-      return
-    end
-    vim.cmd('cfdo %s/' .. vim_search .. '/' .. vim_replace .. '/ge | update')
-    print("\n✅ 已替换工作目录下所有匹配项")
-  else
-    -- Linux：利用已配置的 rg 代替 grep，速度更快
-    local sed_search = vim.fn.escape(search_text, '/.*[]^$\\&~')
-    local sed_replace = vim.fn.escape(replace_text, '/\\&~')
-    local rg_arg = vim.fn.shellescape(search_text)
-    local sed_arg = vim.fn.shellescape('s/' .. sed_search .. '/' .. sed_replace .. '/g')
-    -- rg --files-with-matches -0 -F：固定字符串匹配，仅输出文件名
-    -- （-0 与 xargs -0 配合，正确处理含空格的路径）
-    -- vim.fn.system 替代 :! 外部命令，避免闪屏
-    vim.fn.system('rg --files-with-matches -0 -F ' .. rg_arg .. ' ./ | xargs -0 sed -i ' .. sed_arg)
-    vim.cmd("checktime")
-    print("\n✅ 已替换工作目录下所有匹配项")
-  end
+	if vim.fn.has("win32") == 1 then
+		-- Windows：使用 Neovim 内置 :vimgrep + :cfdo
+		local vim_replace = vim.fn.escape(replace_text, "/\\&~")
+		local ok = pcall(vim.cmd, "silent vimgrep /" .. vim_search .. "/j **/*")
+		if not ok then
+			vim.notify("未找到匹配项", vim.log.levels.WARN)
+			clear_highlight()
+			return
+		end
+		vim.cmd("cfdo %s/" .. vim_search .. "/" .. vim_replace .. "/ge | update")
+		print("\n✅ 已替换工作目录下所有匹配项")
+	else
+		-- Linux：利用已配置的 rg 代替 grep，速度更快
+		local sed_search = vim.fn.escape(search_text, "/.*[]^$\\&~")
+		local sed_replace = vim.fn.escape(replace_text, "/\\&~")
+		local rg_arg = vim.fn.shellescape(search_text)
+		local sed_arg = vim.fn.shellescape("s/" .. sed_search .. "/" .. sed_replace .. "/g")
+		-- rg --files-with-matches -0 -F：固定字符串匹配，仅输出文件名
+		-- （-0 与 xargs -0 配合，正确处理含空格的路径）
+		-- vim.fn.system 替代 :! 外部命令，避免闪屏
+		vim.fn.system("rg --files-with-matches -0 -F " .. rg_arg .. " ./ | xargs -0 sed -i " .. sed_arg)
+		vim.cmd("checktime")
+		print("\n✅ 已替换工作目录下所有匹配项")
+	end
 
-  clear_highlight()
+	clear_highlight()
 end
 
 --- 替换当前文件内容
 --- 直接填充命令行 :%s/，利用 inccommand = "nosplit" 实时预览替换效果
 local function search_and_replace_current_file()
-  -- feedkeys 填充命令行，用户可以实时看到替换预览
-  -- 光标停在 替换内容/ 的位置，用户输入替换文本后按回车执行
-  local keys = vim.api.nvim_replace_termcodes(":%s//g<Left><Left>", true, false, true)
-  vim.api.nvim_feedkeys(keys, "n", false)
+	-- feedkeys 填充命令行，用户可以实时看到替换预览
+	-- 光标停在 替换内容/ 的位置，用户输入替换文本后按回车执行
+	local keys = vim.api.nvim_replace_termcodes(":%s//g<Left><Left>", true, false, true)
+	vim.api.nvim_feedkeys(keys, "n", false)
 end
 
 map("n", "<leader>sa", search_and_replace, { desc = "替换工作目录下所有文件内容" })
@@ -175,7 +177,7 @@ map("n", "<leader>sr", search_and_replace_current_file, { desc = "替换当前�
 
 -- 撤销树（独立配置见 lua/撤销树.lua）
 map("n", "<leader>uu", function()
-  require("config.撤销树").toggle()
+	require("config.撤销树").toggle()
 end, { desc = "撤销树" })
 
 -- ============================================================================
@@ -184,14 +186,14 @@ end, { desc = "撤销树" })
 
 -- 注释/取消注释（Neovim 原生）
 map({ "n", "x" }, "<leader>cc", function()
-  return require('vim._comment').operator() .. '_'
+	return require("vim._comment").operator() .. "_"
 end, { expr = true, desc = "注释/取消注释" })
 
 -- 复制全文到系统剪贴板
 map("n", "ca", "<cmd>silent %y+<cr>", { desc = "复制全文到剪贴板" })
 
 -- 打开本配置
-map("n", "<leader>vim", "<cmd>edit " .. vim.fn.stdpath('config') .. "/init.lua<cr>", { desc = "打开配置" })
+map("n", "<leader>vim", "<cmd>edit " .. vim.fn.stdpath("config") .. "/init.lua<cr>", { desc = "打开配置" })
 
 -- 自动换行开关
 map("n", "<leader>sw", "<cmd>set wrap!<cr>", { desc = "切换自动换行" })
